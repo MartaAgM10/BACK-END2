@@ -7,7 +7,7 @@ import { createHash, isValidPassword } from "../utils/hash.js";
 //const JwtStrategy = jwtStrategy.Strategy;
 //const ExtractJwt = jwtStrategy.ExtractJwt;
 
-const PRIVATE_KEY = "tuClaveSecreta";
+const PRIVATE_KEY = process.env.JWT_SECRET || "claveTemporal";
 
 export const initializePassport = () => {
   // REGISTER
