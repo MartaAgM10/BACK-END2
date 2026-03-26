@@ -1,12 +1,15 @@
+import dotenv from "dotenv";
+dotenv.config();
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Strategy as JwtStrategy, ExtractJwt } from "passport-jwt";
-import User from "../models/user.model.js";
 import { createHash, isValidPassword } from "../utils/hash.js";
+import UserRepository from "../repositories/userRepository.js";
+const userRepository = new UserRepository();
 
 //const JwtStrategy = jwtStrategy.Strategy;
 //const ExtractJwt = jwtStrategy.ExtractJwt;
-
+console.log("JWT_SECRET en passport:", process.env.JWT_SECRET);
 const PRIVATE_KEY = process.env.JWT_SECRET || "claveTemporal";
 
 export const initializePassport = () => {
@@ -18,7 +21,7 @@ export const initializePassport = () => {
       async (req, username, password, done) => {
         const { first_name, last_name, age } = req.body;
 
-        const exists = await User.findOne({ email: username });
+        const exists = await userRepository.getByEmail(username);
         if (exists) return done(null, false);
 
         const newUser = {
@@ -29,7 +32,7 @@ export const initializePassport = () => {
           password: createHash(password),
         };
 
-        const result = await User.create(newUser);
+        const result = await userRepository.create(newUser);
         return done(null, result);
       },
     ),
@@ -41,7 +44,7 @@ export const initializePassport = () => {
     new LocalStrategy(
       { usernameField: "email" },
       async (username, password, done) => {
-        const user = await User.findOne({ email: username });
+        const user = await userRepository.getByEmail(username);
         if (!user) return done(null, false);
 
         if (!isValidPassword(user, password)) return done(null, false);
@@ -60,7 +63,7 @@ export const initializePassport = () => {
         secretOrKey: PRIVATE_KEY,
       },
       async (jwt_payload, done) => {
-        const user = await User.findById(jwt_payload.id);
+        const user = await userRepository.getById(jwt_payload.id);
         if (!user) return done(null, false);
 
         return done(null, user);
