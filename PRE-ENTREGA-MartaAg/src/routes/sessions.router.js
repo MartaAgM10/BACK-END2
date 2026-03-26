@@ -6,6 +6,7 @@ import { authorization } from "../middlewares/auth.js";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 import { createHash, isValidPassword } from "../utils/hash.js";
+import bcrypt from "bcrypt";
 
 const router = Router();
 
@@ -79,7 +80,7 @@ router.post("/reset-password", async (req, res) => {
     }
 
     // Evitar misma contraseña
-    if (isValidPassword(user, newPassword)) {
+    if (bcrypt.compareSync(newPassword, user.password)) {
       return res.send({
         error: "No puede usar la misma contraseña anterior",
       });
